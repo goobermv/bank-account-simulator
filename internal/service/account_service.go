@@ -1,6 +1,11 @@
 package service
 
-import "github.com/goobermv/bank-account-simulator/internal/models"
+import (
+	"fmt"
+
+	"github.com/goobermv/bank-account-simulator/internal/models"
+	"github.com/goobermv/bank-account-simulator/storage"
+)
 
 type AccountRepository interface {
 	CreateAccount(owner string) error
@@ -25,6 +30,32 @@ func (s *Service) CreateAccount(owner string) error {
 		return models.ErrNoOwnerName
 	}
 
+	accountList, err := storage.FromJSON[[]models.Account]("accounts.json")
+	if err != nil {
+		return err
+	}
+
+	var maxID int
+
+	for _, account := range accountList {
+		if account.ID > maxID {
+			maxID = account.ID
+		}
+	}
+
+	account := models.Account{
+		ID:           maxID + 1,
+		Owner:        owner,
+		Balance:      float64(0),
+		Transactions: nil, // тут нужно продумать как это сделать
+	}
+
+	accountList = append(accountList, account)
+	if err := storage.ToJSON("accounts.json", accountList); err != nil {
+		return err
+	}
+
+	fmt.Println("\nAccount created successfully")
 	return nil
 }
 
