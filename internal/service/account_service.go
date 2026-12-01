@@ -1,5 +1,7 @@
 package service
 
+import "github.com/goobermv/bank-account-simulator/internal/models"
+
 type AccountRepository interface {
 	CreateAccount(owner string) error
 	GetBalance() error
@@ -18,7 +20,13 @@ func NewService(accountRepo AccountRepository) *Service {
 	}
 }
 
-func (s *Service) CreateAccount(owner string) error
+func (s *Service) CreateAccount(owner string) error {
+	if owner == "" {
+		return models.ErrNoOwnerName
+	}
+
+	return nil
+}
 
 func (s *Service) GetBalance() error
 
