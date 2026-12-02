@@ -2,6 +2,7 @@ package service
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/goobermv/bank-account-simulator/internal/models"
 	"github.com/goobermv/bank-account-simulator/storage"
@@ -30,7 +31,7 @@ func (s *Service) CreateAccount(owner string) error {
 		return models.ErrNoOwnerName
 	}
 
-	accountList, err := storage.FromJSON[[]models.Account]("accounts.json")
+	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
 	}
@@ -43,15 +44,25 @@ func (s *Service) CreateAccount(owner string) error {
 		}
 	}
 
+	transactionList := []models.Transaction{
+		models.Transaction{
+			TransactionID:   1,
+			TransactionType: "Account creation",
+			Amount:          0.00,
+			AccountBalance:  0.00,
+			Time:            time.Now(),
+		},
+	}
+
 	account := models.Account{
 		ID:           maxID + 1,
 		Owner:        owner,
 		Balance:      float64(0),
-		Transactions: nil, // тут нужно продумать как это сделать
+		Transactions: transactionList,
 	}
 
 	accountList = append(accountList, account)
-	if err := storage.ToJSON("accounts.json", accountList); err != nil {
+	if err := storage.ToJSON(accountList); err != nil {
 		return err
 	}
 
@@ -59,9 +70,7 @@ func (s *Service) CreateAccount(owner string) error {
 	return nil
 }
 
-func (s *Service) GetBalance() error {
-
-}
+func (s *Service) GetBalance(owner string) error
 
 func (s *Service) Deposit(amount float64) error
 
