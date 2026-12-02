@@ -9,10 +9,10 @@ import (
 
 type AccountRepository interface {
 	CreateAccount(owner string) error
-	GetBalance() error
-	Deposit(amount float64) error
-	Withdraw(amount float64) error
-	GetTransactions() error
+	GetBalance(owner string) error
+	Deposit(owner string, amount float64) error
+	Withdraw(owner string, amount float64) error
+	GetTransactions(owner string) error
 }
 
 type Service struct {
@@ -59,7 +59,9 @@ func (s *Service) CreateAccount(owner string) error {
 	return nil
 }
 
-func (s *Service) GetBalance() error
+func (s *Service) GetBalance() error {
+
+}
 
 func (s *Service) Deposit(amount float64) error
 

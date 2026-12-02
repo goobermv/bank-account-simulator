@@ -5,37 +5,39 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+
+	"github.com/goobermv/bank-account-simulator/internal/models"
 )
 
-func ToJSON[T any](filename string, data T) error {
-	bytes, err := json.MarshalIndent(data, "", "  ")
+func ToJSON(accounts []models.Account) error {
+	data, err := json.MarshalIndent(accounts, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal into JSON: %w", err)
 	}
 
-	err = os.WriteFile(filename, bytes, 0644)
+	err = os.WriteFile("data/accounts.json", data, 0644)
 	if err != nil {
-		return fmt.Errorf("Failed to write to file %s: %w", filename, err)
+		return fmt.Errorf("Failed to write to file: %w", err)
 	}
 
 	return nil
 }
 
-func FromJSON[T any](filename string) (T, error) {
-	var data T
-
-	bights, err := os.ReadFile(filename)
+func FromJSON() ([]models.Account, error) {
+	data, err := os.ReadFile("data/json.go")
 	if err != nil {
-		return data, fmt.Errorf("failed to read file %s: %w", filename, err)
+		return nil, fmt.Errorf("failed to read file: %w", err)
 	}
 
-	if len(bytes.TrimSpace(bights)) == 0 {
-		return data, nil
+	if len(bytes.TrimSpace(data)) == 0 {
+		return []models.Account{}, nil
 	}
 
-	if err := json.Unmarshal(bights, &data); err != nil {
-		return data, fmt.Errorf("failed to parse JSON from file %s: %w", filename, err)
+	var accountList []models.Account
+
+	if err := json.Unmarshal(data, &accountList); err != nil {
+		return nil, fmt.Errorf("failed to parse JSON from file: %w", err)
 	}
 
-	return data, nil
+	return accountList, nil
 }
