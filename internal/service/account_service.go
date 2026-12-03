@@ -122,6 +122,47 @@ func (s *AccountService) Deposit(owner string, amount float64) error {
 	return models.ErrNonExistentAccount
 }
 
-func (s *AccountService) Withdraw(owner string, amount float64) error
+func (s *AccountService) Withdraw(owner string, amount float64) error {
+	accountList, err := storage.FromJSON()
+	if err != nil {
+		return err
+	}
+
+	if len(accountList) == 0 {
+		return models.ErrNoAccountsExist
+	}
+
+	for _, account := range accountList {
+		if account.Owner == owner {
+			fmt.Println("Account found!\nUpdating account balance..")
+
+			if account.Balance < amount {
+				return models.ErrInsufficientFunds
+			}
+
+			account.Balance = account.Balance - amount
+
+			var maxID int
+
+			for _, transaction := range account.Transactions {
+				if transaction.TransactionID > maxID {
+					maxID = transaction.TransactionID
+				}
+			}
+
+			newTransaction := CreateNewTransaction(maxID, models.TypeWithdraw, amount, account.Balance)
+			account.Transactions = append(account.Transactions, *newTransaction)
+
+			if err := storage.ToJSON(accountList); err != nil {
+				return err
+			}
+
+			fmt.Println("Balance updated.\nAccount balance: ", account.Balance)
+			return nil
+		}
+	}
+
+	return models.ErrNonExistentAccount
+}
 
 func (s *AccountService) GetTransactions(owner string) error
