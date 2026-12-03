@@ -2,6 +2,12 @@ package models
 
 import "time"
 
+const (
+	TypeAccountCreation = "Account creation"
+	TypeDeposit         = "Deposit"
+	TypeWithdraw        = "Withdraw"
+)
+
 type Transaction struct {
 	TransactionID   int       `json:"transaction_id"`
 	TransactionType string    `json:"transaction_type"`

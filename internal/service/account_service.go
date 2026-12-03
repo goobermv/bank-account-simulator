@@ -2,10 +2,9 @@ package service
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/goobermv/bank-account-simulator/internal/models"
-	"github.com/goobermv/bank-account-simulator/storage"
+	"github.com/goobermv/bank-account-simulator/internal/storage"
 )
 
 type AccountRepository interface {
@@ -16,17 +15,17 @@ type AccountRepository interface {
 	GetTransactions(owner string) error
 }
 
-type Service struct {
+type AccountService struct {
 	accountRepo AccountRepository
 }
 
-func NewService(accountRepo AccountRepository) *Service {
-	return &Service{
+func NewAccountService(accountRepo AccountRepository) *AccountService {
+	return &AccountService{
 		accountRepo: accountRepo,
 	}
 }
 
-func (s *Service) CreateAccount(owner string) error {
+func (s *AccountService) CreateAccount(owner string) error {
 	if owner == "" {
 		return models.ErrNoOwnerName
 	}
@@ -44,15 +43,9 @@ func (s *Service) CreateAccount(owner string) error {
 		}
 	}
 
-	transactionList := []models.Transaction{
-		models.Transaction{
-			TransactionID:   1,
-			TransactionType: "Account creation",
-			Amount:          0.00,
-			AccountBalance:  0.00,
-			Time:            time.Now(),
-		},
-	}
+	var transactionList []models.Transaction
+	transaction := CreateNewTransaction(0, models.TypeAccountCreation, 0, 0)
+	transactionList = append(transactionList, *transaction)
 
 	account := models.Account{
 		ID:           maxID + 1,
@@ -70,7 +63,7 @@ func (s *Service) CreateAccount(owner string) error {
 	return nil
 }
 
-func (s *Service) GetBalance(owner string) error {
+func (s *AccountService) GetBalance(owner string) error {
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -90,8 +83,45 @@ func (s *Service) GetBalance(owner string) error {
 	return models.ErrNonExistentAccount
 }
 
-func (s *Service) Deposit(amount float64) error
+func (s *AccountService) Deposit(owner string, amount float64) error {
+	accountList, err := storage.FromJSON()
+	if err != nil {
+		return err
+	}
 
-func (s *Service) Withdraw(amount float64) error
+	if len(accountList) == 0 {
+		return models.ErrNoAccountsExist
+	}
 
-func (s *Service) GetTransactions() error
+	for _, account := range accountList {
+		if account.Owner == owner {
+			fmt.Println("Account found!\nUpdating account balance..")
+
+			account.Balance += amount
+
+			var maxID int
+
+			for _, transaction := range account.Transactions {
+				if transaction.TransactionID > maxID {
+					maxID = transaction.TransactionID
+				}
+			}
+
+			newTransaction := CreateNewTransaction(maxID, models.TypeDeposit, amount, account.Balance)
+			account.Transactions = append(account.Transactions, *newTransaction)
+
+			if err := storage.ToJSON(accountList); err != nil {
+				return err
+			}
+
+			fmt.Println("Balance updated.\nAccount balance: ", account.Balance)
+			return nil
+		}
+	}
+
+	return models.ErrNonExistentAccount
+}
+
+func (s *AccountService) Withdraw(owner string, amount float64) error
+
+func (s *AccountService) GetTransactions(owner string) error
