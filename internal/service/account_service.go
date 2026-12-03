@@ -70,7 +70,25 @@ func (s *Service) CreateAccount(owner string) error {
 	return nil
 }
 
-func (s *Service) GetBalance(owner string) error
+func (s *Service) GetBalance(owner string) error {
+	accountList, err := storage.FromJSON()
+	if err != nil {
+		return err
+	}
+
+	if len(accountList) == 0 {
+		return models.ErrNoAccountsExist
+	}
+
+	for _, account := range accountList {
+		if account.Owner == owner {
+			fmt.Println("Account found!\nAccount balance: $", account.Balance)
+			return nil
+		}
+	}
+
+	return models.ErrNonExistentAccount
+}
 
 func (s *Service) Deposit(amount float64) error
 
