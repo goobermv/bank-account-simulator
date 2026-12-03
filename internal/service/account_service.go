@@ -114,7 +114,7 @@ func (s *AccountService) Deposit(owner string, amount float64) error {
 				return err
 			}
 
-			fmt.Println("Balance updated.\nAccount balance: ", account.Balance)
+			fmt.Println("Balance updated.\nAccount balance: $", account.Balance)
 			return nil
 		}
 	}
@@ -157,7 +157,7 @@ func (s *AccountService) Withdraw(owner string, amount float64) error {
 				return err
 			}
 
-			fmt.Println("Balance updated.\nAccount balance: ", account.Balance)
+			fmt.Println("Balance updated.\nAccount balance: $", account.Balance)
 			return nil
 		}
 	}
@@ -165,4 +165,28 @@ func (s *AccountService) Withdraw(owner string, amount float64) error {
 	return models.ErrNonExistentAccount
 }
 
-func (s *AccountService) GetTransactions(owner string) error
+func (s *AccountService) GetTransactions(owner string) error {
+	accountList, err := storage.FromJSON()
+	if err != nil {
+		return err
+	}
+
+	if len(accountList) == 0 {
+		return models.ErrNoAccountsExist
+	}
+
+	for _, account := range accountList {
+		if account.Owner == owner {
+			fmt.Println("Account found!\nAccount transactions:")
+
+			for _, transaction := range account.Transactions {
+				fmt.Printf("ID: %d | %s | Amount: %f | Balance: %f | Time: "+transaction.Time.Format("2006-01-02 15:04:05"),
+					transaction.TransactionID, transaction.TransactionType, transaction.Amount, transaction.AccountBalance)
+			}
+
+			return nil
+		}
+	}
+
+	return models.ErrNonExistentAccount
+}
