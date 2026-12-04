@@ -24,7 +24,7 @@ func ToJSON(accounts []models.Account) error {
 }
 
 func FromJSON() ([]models.Account, error) {
-	data, err := os.ReadFile("data/json.go")
+	data, err := os.ReadFile("data/accounts.json")
 	if err != nil {
 		return nil, fmt.Errorf("failed to read file: %w", err)
 	}

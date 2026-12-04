@@ -40,6 +40,10 @@ func CreateAccount(owner string) error {
 	var maxID int
 
 	for _, account := range accountList {
+		if account.Owner == owner {
+			fmt.Println("Account with this name already exists, try another name.")
+			return models.ErrNameAlreadyExists
+		}
 		if account.ID > maxID {
 			maxID = account.ID
 		}
@@ -82,6 +86,7 @@ func GetBalance(owner string) error {
 		}
 	}
 
+	fmt.Println("No account under this name found.")
 	return models.ErrNonExistentAccount
 }
 
@@ -95,11 +100,11 @@ func Deposit(owner string, amount float64) error {
 		return models.ErrNoAccountsExist
 	}
 
-	for _, account := range accountList {
+	for i, account := range accountList {
 		if account.Owner == owner {
 			fmt.Println("Account found!\nUpdating account balance..")
 
-			account.Balance += amount
+			accountList[i].Balance += amount
 
 			var maxID int
 
@@ -109,18 +114,19 @@ func Deposit(owner string, amount float64) error {
 				}
 			}
 
-			newTransaction := CreateNewTransaction(maxID, models.TypeDeposit, amount, account.Balance)
-			account.Transactions = append(account.Transactions, *newTransaction)
+			newTransaction := CreateNewTransaction(maxID, models.TypeDeposit, amount, accountList[i].Balance)
+			accountList[i].Transactions = append(account.Transactions, *newTransaction)
 
 			if err := storage.ToJSON(accountList); err != nil {
 				return err
 			}
 
-			fmt.Println("Balance updated.\nAccount balance: $", account.Balance)
+			fmt.Println("Balance updated.\nAccount balance: $", accountList[i].Balance)
 			return nil
 		}
 	}
 
+	fmt.Println("No account with this name found.")
 	return models.ErrNonExistentAccount
 }
 
@@ -134,15 +140,16 @@ func Withdraw(owner string, amount float64) error {
 		return models.ErrNoAccountsExist
 	}
 
-	for _, account := range accountList {
+	for i, account := range accountList {
 		if account.Owner == owner {
 			fmt.Println("Account found!\nUpdating account balance..")
 
 			if account.Balance < amount {
+				fmt.Println("Insufficient Funds")
 				return models.ErrInsufficientFunds
 			}
 
-			account.Balance = account.Balance - amount
+			accountList[i].Balance = accountList[i].Balance - amount
 
 			var maxID int
 
@@ -152,18 +159,19 @@ func Withdraw(owner string, amount float64) error {
 				}
 			}
 
-			newTransaction := CreateNewTransaction(maxID, models.TypeWithdraw, amount, account.Balance)
-			account.Transactions = append(account.Transactions, *newTransaction)
+			newTransaction := CreateNewTransaction(maxID, models.TypeWithdraw, amount, accountList[i].Balance)
+			accountList[i].Transactions = append(account.Transactions, *newTransaction)
 
 			if err := storage.ToJSON(accountList); err != nil {
 				return err
 			}
 
-			fmt.Println("Balance updated.\nAccount balance: $", account.Balance)
+			fmt.Println("Balance updated.\nAccount balance: $", accountList[i].Balance)
 			return nil
 		}
 	}
 
+	fmt.Println("No account with this name found.")
 	return models.ErrNonExistentAccount
 }
 
@@ -182,7 +190,7 @@ func GetTransactions(owner string) error {
 			fmt.Println("Account found!\nAccount transactions:")
 
 			for _, transaction := range account.Transactions {
-				fmt.Printf("ID: %d | %s | Amount: %f | Balance: %f | Time: "+transaction.Time.Format("2006-01-02 15:04:05"),
+				fmt.Printf("ID: %d | %s | Amount: %f | Balance: %f | Time: "+transaction.Time.Format("2006-01-02 15:04:05\n"),
 					transaction.TransactionID, transaction.TransactionType, transaction.Amount, transaction.AccountBalance)
 			}
 
@@ -190,5 +198,6 @@ func GetTransactions(owner string) error {
 		}
 	}
 
+	fmt.Println("No account with this name found.")
 	return models.ErrNonExistentAccount
 }

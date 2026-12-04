@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "owner": "Max",
+    "balance": 1060,
+    "transactions": [
+      {
+        "transaction_id": 1,
+        "transaction_type": "Account creation",
+        "amount": 0,
+        "account_balance": 0,
+        "time": "2026-12-05T00:17:04.524412797+03:00"
+      },
+      {
+        "transaction_id": 2,
+        "transaction_type": "Deposit",
+        "amount": 100,
+        "account_balance": 100,
+        "time": "2026-12-05T00:19:39.299587966+03:00"
+      },
+      {
+        "transaction_id": 3,
+        "transaction_type": "Withdraw",
+        "amount": 40,
+        "account_balance": 60,
+        "time": "2026-12-05T00:19:45.962157262+03:00"
+      },
+      {
+        "transaction_id": 4,
+        "transaction_type": "Deposit",
+        "amount": 1000,
+        "account_balance": 1060,
+        "time": "2026-12-05T00:25:57.875514246+03:00"
+      }
+    ]
+  }
+]
