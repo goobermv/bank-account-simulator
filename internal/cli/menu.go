@@ -24,7 +24,7 @@ func StartInterface() error {
 		fmt.Println("5 - Get account transaction")
 		fmt.Println("0 - Exit")
 
-		fmt.Println("\nChoose an action: ")
+		fmt.Print("\nChoose an action: ")
 		if !scanner.Scan() {
 			fmt.Println("\nInput closed. Exiting...")
 			return models.ErrScanFailed
