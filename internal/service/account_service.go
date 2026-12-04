@@ -7,6 +7,7 @@ import (
 	"github.com/goobermv/bank-account-simulator/internal/storage"
 )
 
+/*
 type AccountRepository interface {
 	CreateAccount(owner string) error
 	GetBalance(owner string) error
@@ -24,8 +25,9 @@ func NewAccountService(accountRepo AccountRepository) *AccountService {
 		accountRepo: accountRepo,
 	}
 }
+*/
 
-func (s *AccountService) CreateAccount(owner string) error {
+func CreateAccount(owner string) error {
 	if owner == "" {
 		return models.ErrNoOwnerName
 	}
@@ -63,7 +65,7 @@ func (s *AccountService) CreateAccount(owner string) error {
 	return nil
 }
 
-func (s *AccountService) GetBalance(owner string) error {
+func GetBalance(owner string) error {
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -83,7 +85,7 @@ func (s *AccountService) GetBalance(owner string) error {
 	return models.ErrNonExistentAccount
 }
 
-func (s *AccountService) Deposit(owner string, amount float64) error {
+func Deposit(owner string, amount float64) error {
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -122,7 +124,7 @@ func (s *AccountService) Deposit(owner string, amount float64) error {
 	return models.ErrNonExistentAccount
 }
 
-func (s *AccountService) Withdraw(owner string, amount float64) error {
+func Withdraw(owner string, amount float64) error {
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -165,7 +167,7 @@ func (s *AccountService) Withdraw(owner string, amount float64) error {
 	return models.ErrNonExistentAccount
 }
 
-func (s *AccountService) GetTransactions(owner string) error {
+func GetTransactions(owner string) error {
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
