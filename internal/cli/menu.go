@@ -10,7 +10,7 @@ import (
 	"github.com/goobermv/bank-account-simulator/internal/service"
 )
 
-func StartInterface(s service.AccountRepository) error {
+func StartInterface() error {
 	fmt.Println("=== Bank Account Simulator ===")
 
 	scanner := bufio.NewScanner(os.Stdin)
@@ -24,7 +24,7 @@ func StartInterface(s service.AccountRepository) error {
 		fmt.Println("5 - Get account transaction")
 		fmt.Println("0 - Exit")
 
-		fmt.Println("\nChoose an action: ")
+		fmt.Print("\nChoose an action: ")
 		if !scanner.Scan() {
 			fmt.Println("\nInput closed. Exiting...")
 			return models.ErrScanFailed
@@ -48,7 +48,7 @@ func StartInterface(s service.AccountRepository) error {
 				return models.ErrScanFailed
 			}
 			owner := scanner.Text()
-			s.CreateAccount(owner)
+			service.CreateAccount(owner)
 
 		case 2:
 			fmt.Print("\nEnter account owner's name: ")
@@ -56,7 +56,7 @@ func StartInterface(s service.AccountRepository) error {
 				return models.ErrScanFailed
 			}
 			owner := scanner.Text()
-			s.GetBalance(owner)
+			service.GetBalance(owner)
 
 		case 3:
 			fmt.Print("\nEnter account owner's name: ")
@@ -74,7 +74,7 @@ func StartInterface(s service.AccountRepository) error {
 				return models.ErrFailedStringConversion
 			}
 
-			s.Deposit(owner, amount)
+			service.Deposit(owner, amount)
 
 		case 4:
 			fmt.Print("\nEnter account owner's name: ")
@@ -92,7 +92,7 @@ func StartInterface(s service.AccountRepository) error {
 				return models.ErrFailedStringConversion
 			}
 
-			s.Withdraw(owner, amount)
+			service.Withdraw(owner, amount)
 
 		case 5:
 			fmt.Print("\nEnter account owner's name: ")
@@ -100,7 +100,7 @@ func StartInterface(s service.AccountRepository) error {
 				return models.ErrScanFailed
 			}
 			owner := scanner.Text()
-			s.GetTransactions(owner)
+			service.GetTransactions(owner)
 
 		default:
 			fmt.Println("Unknown option. Try again.")

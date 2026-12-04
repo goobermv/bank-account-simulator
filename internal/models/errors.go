@@ -10,4 +10,5 @@ var (
 	ErrInterfaceLaunchFailed  = errors.New("interface launch failed")
 	ErrFailedStringConversion = errors.New("failed to convert string to float")
 	ErrScanFailed             = errors.New("failed to scan input")
+	ErrNameAlreadyExists      = errors.New("an account with this name already exists")
 )
