@@ -11,4 +11,6 @@ var (
 	ErrFailedStringConversion = errors.New("failed to convert string to float")
 	ErrScanFailed             = errors.New("failed to scan input")
 	ErrNameAlreadyExists      = errors.New("an account with this name already exists")
+	ErrDepositZero            = errors.New("cannot deposit $0.00")
+	ErrWithdrawZero           = errors.New("cannot withdraw $0.00")
 )
