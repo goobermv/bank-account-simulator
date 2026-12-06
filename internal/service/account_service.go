@@ -70,6 +70,10 @@ func CreateAccount(owner string) error {
 }
 
 func GetBalance(owner string) error {
+	if owner == "" {
+		return models.ErrNoOwnerName
+	}
+
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -91,6 +95,13 @@ func GetBalance(owner string) error {
 }
 
 func Deposit(owner string, amount float64) error {
+	if owner == "" {
+		return models.ErrNoOwnerName
+	}
+	if amount == 0 {
+		return models.ErrDepositZero
+	}
+
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -131,6 +142,13 @@ func Deposit(owner string, amount float64) error {
 }
 
 func Withdraw(owner string, amount float64) error {
+	if owner == "" {
+		return models.ErrNoOwnerName
+	}
+	if amount == 0 {
+		return models.ErrWithdrawZero
+	}
+
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
@@ -176,6 +194,10 @@ func Withdraw(owner string, amount float64) error {
 }
 
 func GetTransactions(owner string) error {
+	if owner == "" {
+		return models.ErrNoOwnerName
+	}
+
 	accountList, err := storage.FromJSON()
 	if err != nil {
 		return err
